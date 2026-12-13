@@ -49,11 +49,11 @@ class DemoDataSeeder extends Seeder
         $roles = Role::all()->keyBy('slug');
 
         // 1. Seed Core Users for all 5 Roles
-        $admin = User::updateOrCreate(['email' => 'admin@traintrack.tesda.gov.ph'], [
+        $admin = User::updateOrCreate(['email' => 'nadmi@traintrack.tesda.gov.ph'], [
             'role_id' => $roles['admin']->id,
             'name' => 'Engr. Roberto Villanueva',
             'password' => Hash::make('Password123!'),
-            'status' => 'Active',
+            'status' => '1',
             'phone' => '09171000001',
         ]);
 
@@ -61,7 +61,7 @@ class DemoDataSeeder extends Seeder
             'role_id' => $roles['management']->id,
             'name' => 'Dir. Maria Elena Santos',
             'password' => Hash::make('Password123!'),
-            'status' => 'Active',
+            'status' => '1',
             'phone' => '09171000002',
         ]);
 
@@ -69,7 +69,7 @@ class DemoDataSeeder extends Seeder
             'role_id' => $roles['staff']->id,
             'name' => 'Mark Anthony Reyes',
             'password' => Hash::make('Password123!'),
-            'status' => 'Active',
+            'status' => '1',
             'phone' => '09171000003',
         ]);
 
@@ -77,7 +77,7 @@ class DemoDataSeeder extends Seeder
             'role_id' => $roles['trainee']->id,
             'name' => 'Juan Carlo Dela Cruz',
             'password' => Hash::make('Password123!'),
-            'status' => 'Active',
+            'status' => '1',
             'phone' => '09171000004',
         ]);
 
@@ -85,7 +85,7 @@ class DemoDataSeeder extends Seeder
             'role_id' => $roles['applicant']->id,
             'name' => 'Angela Mae Bautista',
             'password' => Hash::make('Password123!'),
-            'status' => 'Active',
+            'status' => '1',
             'phone' => '09171000005',
         ]);
 

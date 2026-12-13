@@ -13,8 +13,8 @@
             </select>
             <select name="status" class="form-select form-select-sm" style="width:130px">
                 <option value="">All Status</option>
-                <option value="Active" @selected($status==='Active')>Active</option>
-                <option value="Inactive" @selected($status==='Inactive')>Inactive</option>
+                <option value="1" @selected($status==='1')>Active</option>
+                <option value="0" @selected($status==='0')>Inactive</option>
             </select>
             <button class="btn btn-sm btn-outline-primary">Filter</button>
         </form>
@@ -54,7 +54,7 @@
                                             <div class="mb-2"><label class="form-label small fw-semibold">Name</label><input name="name" value="{{ $u->name }}" class="form-control form-control-sm" required></div>
                                             <div class="mb-2"><label class="form-label small fw-semibold">Email</label><input type="email" name="email" value="{{ $u->email }}" class="form-control form-control-sm" required></div>
                                             <div class="mb-2"><label class="form-label small fw-semibold">Role</label><select name="role_id" class="form-select form-select-sm">@foreach($roles as $r)<option value="{{ $r->id }}" @selected($u->role_id==$r->id)>{{ $r->name }}</option>@endforeach</select></div>
-                                            <div class="mb-2"><label class="form-label small fw-semibold">Status</label><select name="status" class="form-select form-select-sm"><option @selected($u->status==='Active')>Active</option><option @selected($u->status==='Inactive')>Inactive</option></select></div>
+                                            <div class="mb-2"><label class="form-label small fw-semibold">Status</label><select name="status" class="form-select form-select-sm"><option value="1" @selected($u->isActive())>Active (1)</option><option value="0" @selected(! $u->isActive())>Inactive (0)</option></select></div>
                                             <div class="mb-2"><label class="form-label small fw-semibold">Reset Password (Optional)</label><input type="password" name="password" class="form-control form-control-sm"></div>
                                         </div>
                                         <div class="modal-footer"><button type="submit" class="btn btn-navy btn-sm">Update User</button></div>
@@ -81,7 +81,7 @@
                 <div class="mb-2"><label class="form-label small fw-semibold">Phone</label><input name="phone" class="form-control form-control-sm"></div>
                 <div class="row g-2 mb-2">
                     <div class="col-6"><label class="form-label small fw-semibold">Role *</label><select name="role_id" class="form-select form-select-sm">@foreach($roles as $r)<option value="{{ $r->id }}">{{ $r->name }}</option>@endforeach</select></div>
-                    <div class="col-6"><label class="form-label small fw-semibold">Status *</label><select name="status" class="form-select form-select-sm"><option>Active</option><option>Inactive</option></select></div>
+                    <div class="col-6"><label class="form-label small fw-semibold">Status *</label><select name="status" class="form-select form-select-sm"><option value="1">Active (1)</option><option value="0">Inactive (0)</option></select></div>
                 </div>
                 <div class="mb-2"><label class="form-label small fw-semibold">Initial Password *</label><input type="password" name="password" class="form-control form-control-sm" required></div>
             </div>

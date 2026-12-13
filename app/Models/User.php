@@ -79,7 +79,31 @@ class User extends Authenticatable
 
     public function isActive(): bool
     {
-        return $this->status === 'Active';
+        return in_array($this->status, [1, '1', 'Active', true], true);
+    }
+
+    public function notifyAdministratorsOfDeactivationAttempt(): void
+    {
+        $administrators = static::whereHas('role', fn ($query) => $query->where('slug', 'admin'))
+            ->where(fn ($query) => $query->whereIn('status', ['1', 'Active']))
+            ->get();
+
+        foreach ($administrators as $administrator) {
+            $notificationExists = $administrator->userNotifications()
+                ->where('title', 'Inactive account access attempt')
+                ->where('is_read', false)
+                ->where('message', 'like', '%'."{$this->email}".'%')
+                ->exists();
+
+            if (! $notificationExists) {
+                $administrator->userNotifications()->create([
+                    'title' => 'Inactive account access attempt',
+                    'message' => "{$this->name} ({$this->email}) attempted to access a deactivated account and should be reviewed for reactivation.",
+                    'type' => 'warning',
+                    'link' => '/admin/users',
+                ]);
+            }
+        }
     }
 
     public function hasRole(string|array $slugs): bool

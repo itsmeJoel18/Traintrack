@@ -33,6 +33,8 @@ class AuthController extends Controller
         $user = User::where('email', $credentials['email'])->first();
 
         if ($user && ! $user->isActive()) {
+            $user->notifyAdministratorsOfDeactivationAttempt();
+
             return back()->withInput($request->only('email'))
                 ->withErrors(['email' => 'Your account is currently inactive. Please contact the TESDA System Administrator.']);
         }
@@ -81,7 +83,7 @@ class AuthController extends Controller
                 'email' => $data['email'],
                 'phone' => $data['phone'],
                 'password' => Hash::make($data['password']),
-                'status' => 'Active',
+                'status' => '1',
                 'last_login_at' => now(),
             ]);
 

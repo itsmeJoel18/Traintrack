@@ -30,8 +30,8 @@ class AdminDashboardController extends Controller
     public function index(): View
     {
         $totalUsers = User::count();
-        $activeUsers = User::where('status', 'Active')->count();
-        $inactiveUsers = User::where('status', 'Inactive')->count();
+        $activeUsers = User::whereIn('status', ['1', 'Active'])->count();
+        $inactiveUsers = User::whereIn('status', ['0', 'Inactive'])->count();
         $rolesBreakdown = Role::withCount('users')->get();
         $recentLogs = AuditLog::with('user')->latest('created_at')->take(12)->get();
 

@@ -32,7 +32,7 @@ class AuthRbacAndTrainingWorkflowTest extends TestCase
         $this->seed(SystemSettingsSeeder::class);
     }
 
-    private function createUserWithRole(string $roleSlug, string $status = 'Active'): User
+    private function createUserWithRole(string $roleSlug, int|string $status = 1): User
     {
         $role = Role::where('slug', $roleSlug)->firstOrFail();
 
@@ -96,17 +96,35 @@ class AuthRbacAndTrainingWorkflowTest extends TestCase
     /** Test 3: Inactive account automatically loses access and redirects to login. */
     public function test_inactive_account_is_logged_out_and_redirected_to_login(): void
     {
-        $user = $this->createUserWithRole('staff', 'Active');
+        $user = $this->createUserWithRole('staff', 1);
         $this->actingAs($user)->get(route('staff.dashboard'))->assertOk();
 
         // Deactivate account while user holds active session
-        $user->update(['status' => 'Inactive']);
+        $user->update(['status' => '0']);
 
         $this->actingAs($user)
             ->get(route('staff.dashboard'))
             ->assertRedirect(route('login'));
 
         $this->assertGuest();
+    }
+
+    public function test_status_zero_blocks_login_and_notifies_administrator(): void
+    {
+        $admin = $this->createUserWithRole('admin', 1);
+        $inactiveUser = $this->createUserWithRole('staff', 0);
+
+        $this->post(route('login.post'), [
+            'email' => $inactiveUser->email,
+            'password' => 'Password123!',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+        $this->assertDatabaseHas('user_notifications', [
+            'user_id' => $admin->id,
+            'title' => 'Inactive account access attempt',
+            'type' => 'warning',
+        ]);
     }
 
     /** Test 4: Program approval workflow and visibility to applicants. */

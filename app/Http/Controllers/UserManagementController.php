@@ -25,7 +25,11 @@ class UserManagementController extends Controller
         $users = User::with('role')
             ->when($search, fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))
             ->when($roleId, fn ($q) => $q->where('role_id', $roleId))
-            ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($status, function ($q) use ($status) {
+                $legacyStatus = $status === '1' ? 'Active' : ($status === '0' ? 'Inactive' : $status);
+
+                return $q->whereIn('status', [$status, $legacyStatus]);
+            })
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -42,7 +46,7 @@ class UserManagementController extends Controller
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
             'role_id' => ['required', 'exists:roles,id'],
-            'status' => ['required', 'in:Active,Inactive'],
+            'status' => ['required', 'in:1,0'],
             'password' => ['required', Password::min(8)],
         ]);
 
@@ -53,7 +57,7 @@ class UserManagementController extends Controller
             'role_id' => $data['role_id'],
             'status' => $data['status'],
             'password' => Hash::make($data['password']),
-            'deactivated_at' => $data['status'] === 'Inactive' ? now() : null,
+            'deactivated_at' => (int) $data['status'] === 0 ? now() : null,
         ]);
 
         $this->audit->log('user_created', 'UserManagement', 'USER-'.$user->id, null, [
@@ -72,11 +76,11 @@ class UserManagementController extends Controller
             'email' => ['required', 'email', 'max:150', 'unique:users,email,'.$user->id],
             'phone' => ['nullable', 'string', 'max:30'],
             'role_id' => ['required', 'exists:roles,id'],
-            'status' => ['required', 'in:Active,Inactive'],
+            'status' => ['required', 'in:1,0'],
             'password' => ['nullable', Password::min(8)],
         ]);
 
-        if ($user->id === Auth::id() && $data['status'] === 'Inactive') {
+        if ($user->id === Auth::id() && (int) $data['status'] === 0) {
             return back()->with('error', 'You cannot deactivate your own active administrator account.');
         }
 
@@ -88,7 +92,7 @@ class UserManagementController extends Controller
             'phone' => $data['phone'] ?? null,
             'role_id' => $data['role_id'],
             'status' => $data['status'],
-            'deactivated_at' => $data['status'] === 'Inactive' ? ($user->deactivated_at ?? now()) : null,
+            'deactivated_at' => (int) $data['status'] === 0 ? ($user->deactivated_at ?? now()) : null,
         ];
         if (! empty($data['password'])) {
             $update['password'] = Hash::make($data['password']);
@@ -112,21 +116,23 @@ class UserManagementController extends Controller
         }
 
         $old = $user->status;
-        $newStatus = $old === 'Active' ? 'Inactive' : 'Active';
+        $newStatus = $user->isActive() ? '0' : '1';
 
         $user->update([
             'status' => $newStatus,
-            'deactivated_at' => $newStatus === 'Inactive' ? now() : null,
+            'deactivated_at' => $newStatus === '0' ? now() : null,
         ]);
 
         $this->audit->log(
-            $newStatus === 'Active' ? 'user_activated' : 'user_deactivated',
+            $newStatus === '1' ? 'user_activated' : 'user_deactivated',
             'UserManagement',
             'USER-'.$user->id,
             ['status' => $old],
             ['status' => $newStatus]
         );
 
-        return back()->with('success', "User {$user->name} status changed to {$newStatus}.");
+        $displayStatus = $newStatus === '1' ? 'Active' : 'Inactive';
+
+        return back()->with('success', "User {$user->name} status changed to {$displayStatus}.");
     }
 }
